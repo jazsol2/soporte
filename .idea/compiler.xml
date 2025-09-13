@@ -8,6 +8,8 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="msEmail" />
+        <module name="eureka-server" />
+        <module name="gateway" />
       </profile>
       <profile name="Annotation profile for ticket" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
@@ -17,8 +19,8 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.38/lombok-1.18.38.jar" />
         </processorPath>
         <module name="soporte-clientes" />
-        <module name="respuesta" />
         <module name="notificaciones" />
+        <module name="respuesta" />
         <module name="ticket" />
         <module name="agente-soporte" />
       </profile>
@@ -32,6 +34,8 @@
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
       <module name="agente-soporte" options="-parameters" />
       <module name="demo" options="-parameters" />
+      <module name="eureka-server" options="-parameters" />
+      <module name="gateway" options="-parameters" />
       <module name="msEmail" options="-parameters" />
       <module name="msServicesCloud" options="-parameters" />
       <module name="notificaciones" options="-parameters" />

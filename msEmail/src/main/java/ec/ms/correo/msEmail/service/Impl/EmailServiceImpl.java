@@ -17,26 +17,25 @@ public class EmailServiceImpl implements IEmailService {
     private final JavaMailSender javaMailSender;
     private final TemplateEngine templateEngine;
 
-    public EmailServiceImpl (JavaMailSender javaMailSender,TemplateEngine templateEngine) {
+    public EmailServiceImpl(JavaMailSender javaMailSender, TemplateEngine templateEngine) {
         this.javaMailSender = javaMailSender;
         this.templateEngine = templateEngine;
     }
+
     @Override
-    public void sendMail (EmailDTO emailDTO) throws MessagingException {
-        try {
-            MimeMessage message = javaMailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setTo(emailDTO.getDestinatario());
-            helper.setSubject(emailDTO.getAsunto());
-            Context context = new Context();
-            context.setVariable("mensaje", emailDTO.getMensaje());
-            String contenHTLM = templateEngine.process("plantilla", context);
-            helper.setText(contenHTLM, true);
-            javaMailSender.send(message);
-        } catch (Exception e) {
-            throw new RuntimeException("Error envio mail"+e.getMessage(),e);
-        }
+    public void sendMail(EmailDTO emailDTO) throws MessagingException {
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+        helper.setTo(emailDTO.getDestinatario());
+        helper.setSubject(emailDTO.getAsunto());
+
+        Context context = new Context();
+        context.setVariable("mensaje", emailDTO.getMensaje());
+
+        String contenHTML = templateEngine.process("plantilla", context);
+        helper.setText(contenHTML, true); // true = HTML
+
+        javaMailSender.send(message);
     }
-
-
 }

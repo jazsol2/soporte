@@ -4,5 +4,5 @@ import ec.ms.correo.msEmail.service.model.EmailDTO;
 import jakarta.mail.MessagingException;
 
 public interface IEmailService {
-    public void sendMail (EmailDTO emailDTO) throws MessagingException;
+    void sendMail(EmailDTO emailDTO) throws MessagingException;
 }

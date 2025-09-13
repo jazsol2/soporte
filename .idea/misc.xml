@@ -21,6 +21,8 @@
         <option value="$PROJECT_DIR$/agente-soporte/pom.xml" />
         <option value="$PROJECT_DIR$/respuesta/pom.xml" />
         <option value="$PROJECT_DIR$/notificaciones/pom.xml" />
+        <option value="$PROJECT_DIR$/eureka/gateway/pom.xml" />
+        <option value="$PROJECT_DIR$/eureka/eureka-server/pom.xml" />
       </list>
     </option>
   </component>
