@@ -45,7 +45,14 @@ public class AgenteSoporte {
         createdAt = LocalDateTime.now();
     }
 
-    public enum Rol { AGENTE, SUPERVISOR, ADMINISTRADOR }
+    public enum Rol {
+        AGENTE_SOPORTE,      // atiende tickets de SOPORTE_TECNICO
+        AGENTE_FACTURACION,   // atiende tickets de FACTURACION
+        AGENTE_CONSULTA,      // atiende tickets de CONSULTA
+        AGENTE_RECLAMO,       // atiende tickets de RECLAMO
+        SUPERVISOR,
+        ADMINISTRADOR
+    }
     public enum Estado { ACTIVO, INACTIVO }
 }
 

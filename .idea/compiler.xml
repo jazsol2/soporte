@@ -19,8 +19,8 @@
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.38/lombok-1.18.38.jar" />
         </processorPath>
         <module name="soporte-clientes" />
-        <module name="notificaciones" />
         <module name="respuesta" />
+        <module name="notificaciones" />
         <module name="ticket" />
         <module name="agente-soporte" />
       </profile>
