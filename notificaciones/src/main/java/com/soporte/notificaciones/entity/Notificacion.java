@@ -7,34 +7,37 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "notificacion")
 @Getter
 @Setter
-@Table(name="notificacion")
 public class Notificacion {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idNotificacion;
+    @Column(name = "id_notificacion")   // PK en la base
+    private Long id;
 
-    private Long idTicket;     // referencia al ticket
-    private Long idCliente;    // referencia al cliente
+    @Column(name = "destinatario", length = 50, nullable = false)
+    private String destinatario;
 
     @Enumerated(EnumType.STRING)
-    private Destinatario destinatario;  // CLIENTE o AGENTE
+    @Column(name = "estado", nullable = false)
+    private Estado estado;
 
-    @Column(nullable=false)
-    private String emailDestinatario;   // correo real
+    @Column(name = "fecha_envio", columnDefinition = "DATETIME(6)")
+    private LocalDateTime fechaEnvio;
 
-    @Column(nullable=false)
+    @Column(name = "id_cliente")
+    private Long idCliente;
+
+    @Column(name = "id_ticket")
+    private Long idTicket;
+
+    @Column(name = "mensaje", length = 255)
     private String mensaje;
 
-    @Enumerated(EnumType.STRING)
-    private Estado estado = Estado.ENVIADO;
+    @Column(name = "email_destinatario", length = 255)
+    private String emailDestinatario;
 
-    @Column(nullable=false, updatable = false)
-    private LocalDateTime fechaEnvio = LocalDateTime.now();
-
-    public enum Destinatario { CLIENTE, AGENTE }
-    public enum Estado { ENVIADO, FALLIDO, LEIDO }
-    }
-
+    public enum Estado { ENVIADO, LEIDO }
+}

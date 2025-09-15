@@ -16,25 +16,32 @@ public class Ticket {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idTicket;
 
-    private Long idCliente;  // viene del microservicio Clientes
-    private Long idAgente;   // viene del microservicio Agentes
-
-    @Enumerated(EnumType.STRING)
-    private Categoria categoria;
-
     private String descripcion;
 
-    @Enumerated(EnumType.STRING)
-    private Prioridad prioridad;
+    private String categoria; // simplemente String, no enum
 
-    @Enumerated(EnumType.STRING)
-    private Estado estado;
+    private String prioridad;
 
     private LocalDateTime fechaCreacion = LocalDateTime.now();
-    private LocalDateTime fechaActualizacion;
 
-    // Enums
-    public enum Categoria { FACTURACION, SOPORTE_TECNICO, RECLAMO, CONSULTA }
-    public enum Prioridad { ALTA, MEDIA, BAJA }
-    public enum Estado { PENDIENTE, EN_PROCESO, RESUELTO, CERRADO }
+    private Long idCliente;
+
+    @Enumerated(EnumType.STRING)
+    private Estado estado; // sí conservamos el enum para el estado
+
+    // Datos del agente (solo campos, porque es microservicio)
+    @Transient
+    private Long agenteId;
+
+    @Transient
+    private String agenteNombre;
+
+    // Enum para controlar estado del ticket
+    public enum Estado {
+        RESUELTO,
+        EN_PROCESO,
+        CERRADO,
+        PENDIENTE
+    }
 }
+

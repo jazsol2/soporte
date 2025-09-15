@@ -1,8 +1,8 @@
 package com.soporte.ticket.controller;
 
 import com.soporte.ticket.entity.Ticket;
+import com.soporte.ticket.repository.TicketRepository;
 import com.soporte.ticket.service.TicketService;
-import com.soporte.ticket.exception.GlobalExceptionHandler.RecursoNoEncontradoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5174"})
 @RestController
 @RequestMapping("/tickets")
 public class TicketController {
@@ -22,19 +23,38 @@ public class TicketController {
     }
 
     @GetMapping
-    public ResponseEntity<Map<String, Object>> listar() {
+    public ResponseEntity<Map<String, Object>> listar(@RequestParam(required = false) String estado) {
         Map<String, Object> respuesta = new HashMap<>();
         try {
-            List<Ticket> tickets = service.listar();
+            List<Ticket> tickets;
+
+            if (estado != null && !estado.isEmpty()) {
+                Ticket.Estado enumEstado;
+                try {
+                    enumEstado = Ticket.Estado.valueOf(estado.toUpperCase());
+                } catch (IllegalArgumentException ex) {
+                    respuesta.put("status", "error");
+                    respuesta.put("message", "Estado inválido: " + estado);
+                    return ResponseEntity.badRequest().body(respuesta);
+                }
+                tickets = service.listarTicketsPorEstado(enumEstado);
+            } else {
+                tickets = service.listarTickets();
+            }
+
             respuesta.put("status", "success");
             respuesta.put("tickets", tickets);
             return ResponseEntity.ok(respuesta);
+
         } catch (Exception e) {
+            e.printStackTrace();
             respuesta.put("status", "error");
             respuesta.put("message", e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuesta);
         }
     }
+
+
 
     @GetMapping("/{id}")
     public ResponseEntity<Map<String, Object>> obtenerPorId(@PathVariable Long id) {
@@ -55,7 +75,7 @@ public class TicketController {
     public ResponseEntity<Map<String, Object>> crear(@RequestBody Ticket t) {
         Map<String, Object> respuesta = new HashMap<>();
         try {
-            Ticket creado = service.crear(t);
+            Ticket creado = service.crearTicket(t);
             respuesta.put("status", "success");
             respuesta.put("message", "Ticket creado correctamente");
             respuesta.put("ticket", creado);
@@ -77,9 +97,12 @@ public class TicketController {
             respuesta.put("ticket", ticket);
             return ResponseEntity.ok(respuesta);
         } catch (RuntimeException e) {
-            respuesta.put("status", "error");
-            respuesta.put("message", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
+            // Fallback: si falla el microservicio de agentes
+            Ticket ticket = service.obtenerPorId(id);
+            respuesta.put("status", "warning");
+            respuesta.put("message", "No se pudo asignar el agente, pero el ticket sigue disponible");
+            respuesta.put("ticket", ticket);
+            return ResponseEntity.status(HttpStatus.OK).body(respuesta);
         }
     }
 
@@ -87,7 +110,12 @@ public class TicketController {
     public ResponseEntity<Map<String, Object>> actualizar(@PathVariable Long id, @RequestBody Ticket t) {
         Map<String, Object> respuesta = new HashMap<>();
         try {
-            Ticket actualizado = service.actualizar(id, t);
+            // Si no tienes service.actualizar, simplemente actualiza campos necesarios
+            Ticket existente = service.obtenerPorId(id);
+            existente.setDescripcion(t.getDescripcion());
+            existente.setCategoria(t.getCategoria());
+            existente.setPrioridad(t.getPrioridad());
+            Ticket actualizado = service.crearTicket(existente); // guardar cambios
             respuesta.put("status", "success");
             respuesta.put("message", "Ticket actualizado correctamente");
             respuesta.put("ticket", actualizado);
@@ -96,24 +124,6 @@ public class TicketController {
             respuesta.put("status", "error");
             respuesta.put("message", e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
-        }
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> eliminar(@PathVariable Long id) {
-        Map<String, Object> respuesta = new HashMap<>();
-        try {
-            boolean eliminado = service.eliminar(id);
-            if (!eliminado) {
-                throw new RecursoNoEncontradoException("Ticket con id " + id + " no encontrado");
-            }
-            respuesta.put("status", "success");
-            respuesta.put("message", "Ticket eliminado correctamente");
-            return ResponseEntity.ok(respuesta);
-        } catch (RuntimeException e) {
-            respuesta.put("status", "error");
-            respuesta.put("message", e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(respuesta);
         }
     }
 }

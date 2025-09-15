@@ -9,10 +9,7 @@ import java.util.List;
 @Repository
 public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
-    // Devuelve todos los tickets que estén en un estado específico
+    // Devuelve todos los tickets que estén en un estado específico (enum)
     List<Ticket> findByEstado(Ticket.Estado estado);
 
-    // Devuelve tickets por cliente y categoría que estén en cualquier estado de la lista
-    List<Ticket> findByIdClienteAndCategoriaAndEstadoIn(Long idCliente, Ticket.Categoria categoria, List<Ticket.Estado> estados);
 }
-

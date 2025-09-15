@@ -37,11 +37,8 @@ public class NotificacionService {
         return repository.findByIdCliente(idCliente);
     }
 
-    // Crear notificación
     public Notificacion crear(Notificacion notificacion) {
         EmailDTO email = new EmailDTO();
-
-        // Usar el destinatario que venga en la entidad Notificacion
         email.setDestinatario(notificacion.getEmailDestinatario());
         email.setAsunto("Nueva notificación de soporte");
         email.setMensaje(notificacion.getMensaje());
@@ -56,10 +53,11 @@ public class NotificacionService {
             if (response.getStatusCode().is2xxSuccessful()) {
                 notificacion.setEstado(Notificacion.Estado.ENVIADO);
             } else {
-                notificacion.setEstado(Notificacion.Estado.FALLIDO);
+                // No cambiar estado, solo registrar el error
+                System.err.println("Error enviando correo: status " + response.getStatusCode());
             }
         } catch (Exception e) {
-            notificacion.setEstado(Notificacion.Estado.FALLIDO);
+            // Registrar el error, pero no cambiar enum
             System.err.println("Error enviando correo: " + e.getMessage());
         }
 
@@ -76,7 +74,7 @@ public class NotificacionService {
     public Notificacion actualizar(Long id, Notificacion notificacion) {
         Notificacion existente = obtenerPorId(id);
         existente.setMensaje(notificacion.getMensaje());
-        existente.setDestinatario(notificacion.getDestinatario());
+        existente.setEmailDestinatario(notificacion.getEmailDestinatario());
         return repository.save(existente);
     }
 
