@@ -16,25 +16,51 @@ public class Ticket {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idTicket;
 
-    private Long idCliente;  // viene del microservicio Clientes
-    private Long idAgente;   // viene del microservicio Agentes
-
-    @Enumerated(EnumType.STRING)
-    private Categoria categoria;
-
     private String descripcion;
 
-    @Enumerated(EnumType.STRING)
-    private Prioridad prioridad;
+    private String categoria; // simplemente String, no enum
 
-    @Enumerated(EnumType.STRING)
-    private Estado estado;
+    private String prioridad;
 
-    private LocalDateTime fechaCreacion = LocalDateTime.now();
+    @Column(name = "fecha_creacion")
+    private LocalDateTime fechaCreacion;
+
+    @Column(name = "fecha_actualizacion")
     private LocalDateTime fechaActualizacion;
 
-    // Enums
-    public enum Categoria { FACTURACION, SOPORTE_TECNICO, RECLAMO, CONSULTA }
-    public enum Prioridad { ALTA, MEDIA, BAJA }
-    public enum Estado { PENDIENTE, EN_PROCESO, RESUELTO, CERRADO }
+    @Column(name = "id_cliente")
+    private Long idCliente;
+
+    @Enumerated(EnumType.STRING)
+    private Estado estado; // sí conservamos el enum para el estado
+
+    // Datos del agente (solo campos, porque es microservicio)
+    @Column(name = "id_agente")
+    private Long idAgente;
+
+    @Transient
+    private String agenteNombre;
+
+    @Column(name = "email_cliente")
+    private String emailCliente;
+
+    // Enum para controlar estado del ticket
+    public enum Estado {
+        RESUELTO,
+        EN_PROCESO,
+        CERRADO,
+        PENDIENTE
+    }
+
+    @PrePersist
+    protected void prePersist() {
+        fechaCreacion = LocalDateTime.now();
+        fechaActualizacion = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void preUpdate() {
+        fechaActualizacion = LocalDateTime.now();
+    }
 }
+

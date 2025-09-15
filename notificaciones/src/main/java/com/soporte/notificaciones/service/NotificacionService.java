@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -37,14 +38,26 @@ public class NotificacionService {
         return repository.findByIdCliente(idCliente);
     }
 
-    // Crear notificación
     public Notificacion crear(Notificacion notificacion) {
-        EmailDTO email = new EmailDTO();
+        if (notificacion.getFechaEnvio() == null) {
+            notificacion.setFechaEnvio(LocalDateTime.now());
+        }
+        if (notificacion.getDestinatario() == null || notificacion.getDestinatario().isEmpty()) {
+            notificacion.setDestinatario("Cliente");
+        }
+        if (notificacion.getEstado() == null) {
+            notificacion.setEstado(Notificacion.Estado.ENVIADO);
+        }
 
-        // Usar el destinatario que venga en la entidad Notificacion
-        email.setDestinatario(notificacion.getEmailDestinatario());
+        Notificacion creada = repository.save(notificacion);
+
+        // Luego intentar enviar correo (sin tocar la entidad guardada)
+        EmailDTO email = new EmailDTO();
+        email.setDestinatario(creada.getEmailDestinatario());
         email.setAsunto("Nueva notificación de soporte");
-        email.setMensaje(notificacion.getMensaje());
+        email.setMensaje(creada.getMensaje());
+
+
 
         try {
             ResponseEntity<String> response = restTemplate.postForEntity(
@@ -53,17 +66,14 @@ public class NotificacionService {
                     String.class
             );
 
-            if (response.getStatusCode().is2xxSuccessful()) {
-                notificacion.setEstado(Notificacion.Estado.ENVIADO);
-            } else {
-                notificacion.setEstado(Notificacion.Estado.FALLIDO);
+            if (!response.getStatusCode().is2xxSuccessful()) {
+                System.err.println("Error enviando correo: status " + response.getStatusCode());
             }
         } catch (Exception e) {
-            notificacion.setEstado(Notificacion.Estado.FALLIDO);
             System.err.println("Error enviando correo: " + e.getMessage());
         }
 
-        return repository.save(notificacion);
+        return creada;
     }
 
     // Obtener por ID
@@ -76,7 +86,7 @@ public class NotificacionService {
     public Notificacion actualizar(Long id, Notificacion notificacion) {
         Notificacion existente = obtenerPorId(id);
         existente.setMensaje(notificacion.getMensaje());
-        existente.setDestinatario(notificacion.getDestinatario());
+        existente.setEmailDestinatario(notificacion.getEmailDestinatario());
         return repository.save(existente);
     }
 

@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.3.5</version> <!-- usa la estable de Boot -->
+		<version>3.5.5</version> <!-- usa la estable de Boot -->
 		<relativePath/>
 	</parent>
 
@@ -19,7 +19,7 @@
 
 	<properties>
 		<java.version>17</java.version>
-		<spring-cloud.version>2023.0.3</spring-cloud.version>
+		<spring-cloud.version>2025.0.0</spring-cloud.version>
 	</properties>
 
 	<dependencies>
@@ -47,6 +47,7 @@
 			<version>6.2.10</version>
 			<scope>compile</scope>
 		</dependency>
+
 	</dependencies>
 
 	<dependencyManagement>

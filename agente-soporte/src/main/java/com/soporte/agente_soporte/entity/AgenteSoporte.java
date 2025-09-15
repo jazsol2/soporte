@@ -17,15 +17,12 @@ public class AgenteSoporte {
     private Long idAgente;
 
     @Column(nullable = false, length = 100)
-    @jakarta.validation.constraints.NotBlank
     private String nombre;
 
     @Column(nullable = false, length = 100)
-    @jakarta.validation.constraints.NotBlank
     private String apellido;
 
     @Column(nullable = false, unique = true)
-    @jakarta.validation.constraints.Email
     private String email;
 
     @Column(length = 15)
@@ -35,7 +32,7 @@ public class AgenteSoporte {
     private Rol rol;
 
     @Enumerated(EnumType.STRING)
-    private Estado estado=Estado.ACTIVO;
+    private Estado estado = Estado.ACTIVO;
 
     @Column(updatable = false)
     private LocalDateTime createdAt;
@@ -46,13 +43,13 @@ public class AgenteSoporte {
     }
 
     public enum Rol {
-        AGENTE_SOPORTE,      // atiende tickets de SOPORTE_TECNICO
-        AGENTE_FACTURACION,   // atiende tickets de FACTURACION
-        AGENTE_CONSULTA,      // atiende tickets de CONSULTA
-        AGENTE_RECLAMO,       // atiende tickets de RECLAMO
-        SUPERVISOR,
-        ADMINISTRADOR
+        SOPORTE,
+        FACTURACION,
+        CONSULTA,
+        RECLAMO,
+        VENTAS
     }
+
+
     public enum Estado { ACTIVO, INACTIVO }
 }
-
